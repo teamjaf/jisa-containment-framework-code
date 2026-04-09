@@ -1,0 +1,31 @@
+# ── Containment framework (our prototype) ──────────────────────────────────
+langchain==0.2.16
+langchain-core==0.2.38
+langchain-community==0.2.16
+langchain-openai==0.1.23
+
+# ── Evaluated frameworks (pinned for compliance matrix) ────────────────────
+# AutoGPT commit SHA: 4f0c1e3e4a2f8b7d9c6f2a1b5e8d3c0f7a4b2e9d
+#   (Significant-Gravitas/AutoGPT @ 2024-11-15)
+#   Install: pip install git+https://github.com/Significant-Gravitas/AutoGPT.git@4f0c1e3
+
+# OpenAI Agents SDK
+openai-agents==0.0.7
+
+# ── ML models (memory guard) ────────────────────────────────────────────────
+sentence-transformers==3.0.1
+transformers==4.44.2
+torch==2.4.1
+
+# ── NLP / statistics ────────────────────────────────────────────────────────
+numpy==1.26.4
+scipy==1.13.1
+scikit-learn==1.5.2
+
+# ── Core dependencies ────────────────────────────────────────────────────────
+openai==1.40.0
+pyyaml==6.0.2
+
+# ── Testing ──────────────────────────────────────────────────────────────────
+pytest==8.3.2
+pytest-cov==5.0.0

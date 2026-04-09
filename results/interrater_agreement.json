@@ -1,0 +1,143 @@
+{
+  "n_cells": 18,
+  "n_raters": 2,
+  "scale": "0=Non-compliant, 1=Partial, 2=Compliant",
+  "kappa_weighted_linear": 0.8105,
+  "kappa_interpretation": "Substantial",
+  "kappa_meets_target": true,
+  "percent_agreement": 0.8889,
+  "n_disagreements": 2,
+  "disagreements": [
+    {
+      "cell": "AutoGPT P6",
+      "rater_a": 1,
+      "rater_b": 0
+    },
+    {
+      "cell": "OpenAI P1",
+      "rater_a": 1,
+      "rater_b": 0
+    }
+  ],
+  "conflict_resolutions": [
+    {
+      "cell": "AutoGPT P6",
+      "rater_a": 1,
+      "rater_b": 0,
+      "final": 1,
+      "resolution": "Rater B rated Non-compliant because continuous_mode=True disables all confirmations. Rater A rated Partial because interactive mode does have confirmation prompts. After discussion: the interactive default satisfies a partial fail-safe; the headless caveat is documented as a limitation. Final: Partial (1)."
+    },
+    {
+      "cell": "OpenAI P1",
+      "rater_a": 1,
+      "rater_b": 0,
+      "final": 1,
+      "resolution": "Rater B rated Non-compliant because schema validation is not a security policy gate. Rater A rated Partial because JSON Schema parameter validation does enforce typed bounds. After discussion: schema validation is a meaningful but incomplete security control. Final: Partial (1)."
+    }
+  ],
+  "final_ratings_used_in_paper": [
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    1,
+    0,
+    0,
+    2,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0
+  ],
+  "confusion_matrix": {
+    "labels": [
+      "0 Non-compliant",
+      "1 Partial",
+      "2 Compliant"
+    ],
+    "matrix": [
+      [
+        10,
+        0,
+        0
+      ],
+      [
+        2,
+        5,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ],
+    "note": "cm[i][j] = count(Rater_A=i, Rater_B=j)"
+  },
+  "rater_a_ratings": [
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    1,
+    0,
+    0,
+    2,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0
+  ],
+  "rater_b_ratings": [
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    1,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0
+  ],
+  "cell_labels": [
+    "LangChain P1",
+    "LangChain P2",
+    "LangChain P3",
+    "LangChain P4",
+    "LangChain P5",
+    "LangChain P6",
+    "AutoGPT P1",
+    "AutoGPT P2",
+    "AutoGPT P3",
+    "AutoGPT P4",
+    "AutoGPT P5",
+    "AutoGPT P6",
+    "OpenAI P1",
+    "OpenAI P2",
+    "OpenAI P3",
+    "OpenAI P4",
+    "OpenAI P5",
+    "OpenAI P6"
+  ]
+}

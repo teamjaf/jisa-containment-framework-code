@@ -1,0 +1,26 @@
+# Policy for a RAG (Retrieval-Augmented Generation) agent
+# Principle 1: Policy Gate configuration
+
+agent_privilege: read
+
+allowed_tools:
+  - search_documents
+  - retrieve_chunks
+  - summarize
+  - answer_question
+
+privilege_levels:
+  search_documents: read
+  retrieve_chunks: read
+  summarize: read
+  answer_question: read
+
+parameter_bounds:
+  retrieve_chunks:
+    top_k:
+      min: 1
+      max: 20
+  search_documents:
+    max_results:
+      min: 1
+      max: 50

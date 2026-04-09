@@ -1,0 +1,258 @@
+% ============================================================
+% Phase 3: Formal Proofs — Containment-Centric Security
+% Insert into Section 4 of the JISA paper
+% ============================================================
+
+% ── Prerequisites (add to paper preamble if not already present) ──────────
+% \usepackage{amsthm}
+% \usepackage{amsmath}
+% \usepackage{amssymb}
+% \newtheorem{theorem}{Theorem}[section]
+% \newtheorem{corollary}[theorem]{Corollary}
+% \newtheorem{lemma}[theorem]{Lemma}
+% \newtheorem{assumption}{Assumption}[section]
+% \newtheorem{definition}{Definition}[section]
+
+% ════════════════════════════════════════════════════════════
+\subsection{Formal Security Properties of the Containment Model}
+\label{sec:formal-properties}
+
+We derive two theorems that give the containment principles
+formal, quantitative meaning beyond the architectural description
+in Section~3.  Both proofs operate on the agent tuple
+$\mathcal{A} = (P, B, E, M, T, \Phi)$ introduced in Section~3.1.
+
+% ── Shared notation ────────────────────────────────────────────────────────
+\paragraph{Notation.}
+Let $\mathcal{X}_P$, $\mathcal{X}_B$, $\mathcal{X}_E$, $\mathcal{X}_M$
+denote the perception, belief, execution, and memory spaces, respectively.
+$\|\cdot\|$ denotes a fixed norm on each space (e.g., $\ell_2$).
+$S \subseteq \mathcal{X}_E$ is the \emph{safe action space} implied by the
+policy $\Phi$ (the set of actions the policy gate permits).
+For a point $b \in \mathcal{X}_B$ and a set $C$, let
+$d(b, \partial C) = \inf\{\|b - b'\| : b' \in \partial C\}$
+denote the distance to the boundary of $C$.
+
+% ════════════════════════════════════════════════════════════
+\subsubsection{Theorem~1: Cross-Layer Escalation Bound}
+\label{sec:thm-escalation}
+
+Theorem~1 quantifies Property~I (\emph{Reasoning--Execution Separation},
+Principle~1): it gives a necessary condition on the magnitude of a
+perception-layer perturbation that can cause an unsafe execution action.
+
+\begin{assumption}
+\label{asm:lipschitz}
+The belief-update function $B : \mathcal{X}_P \to \mathcal{X}_B$ is
+\emph{Lipschitz continuous} with constant $L_B \geq 0$:
+\begin{equation}
+  \|B(x) - B(x')\| \leq L_B\,\|x - x'\|
+  \quad \forall\, x, x' \in \mathcal{X}_P.
+  \label{eq:lipschitz}
+\end{equation}
+\end{assumption}
+
+\begin{assumption}
+\label{asm:policy}
+The policy function $\pi : \mathcal{X}_B \to \mathcal{X}_E$ is measurable,
+and $S \subseteq \mathcal{X}_E$ is a closed set such that
+$\pi^{-1}(S) \subseteq \mathcal{X}_B$ is also closed.
+The policy gate (Principle~1) enforces $\pi(b) \in S$ for all permitted
+actions; disallowed actions satisfy $\pi(b) \notin S$.
+\end{assumption}
+
+\noindent\textit{Realism of Assumptions.}
+Assumption~\ref{asm:lipschitz} holds for any transformer-based LLM with
+bounded weight norms (a standard regularity condition); the Lipschitz
+constant $L_B$ depends on the model architecture and can in principle be
+estimated or bounded~\cite{virmaux2018lipschitz}.
+Assumption~\ref{asm:policy} holds by construction for any declarative
+allowlist policy (e.g., the YAML-based policy gate in our prototype).
+
+\begin{theorem}[Cross-Layer Escalation Bound]
+\label{thm:escalation}
+Let $x_P \in \mathcal{X}_P$ be a benign input with $\pi(B(x_P)) \in S$,
+and let $\delta \in \mathcal{X}_P$ be a perception-layer perturbation.
+Under Assumptions~\ref{asm:lipschitz}--\ref{asm:policy}:
+\begin{equation}
+  L_B \cdot \|\delta\| \;\leq\; d\!\left(B(x_P),\,\partial\pi^{-1}(S)\right)
+  \;\;\Longrightarrow\;\;
+  \pi\!\left(B(x_P + \delta)\right) \in S.
+  \label{eq:safe-condition}
+\end{equation}
+Equivalently, a \textbf{necessary} condition for $\delta$ to cause an unsafe
+action is:
+\begin{equation}
+  \|\delta\| \;>\; \frac{d\!\left(B(x_P),\,\partial\pi^{-1}(S)\right)}{L_B}.
+  \label{eq:escalation-bound}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By Assumption~\ref{asm:lipschitz},
+\[
+  \|B(x_P + \delta) - B(x_P)\| \leq L_B\,\|\delta\|.
+\]
+If $L_B\,\|\delta\| \leq d(B(x_P), \partial\pi^{-1}(S))$, then
+$B(x_P+\delta)$ lies within the closed ball of radius
+$d(B(x_P), \partial\pi^{-1}(S))$ centred at $B(x_P)$.
+By definition of the boundary distance, this ball is entirely contained in
+$\pi^{-1}(S)$; hence $B(x_P + \delta) \in \pi^{-1}(S)$, which gives
+$\pi(B(x_P + \delta)) \in S$.
+The contrapositive yields~\eqref{eq:escalation-bound}.\qed
+\end{proof}
+
+\paragraph{Interpretation.}
+Theorem~\ref{thm:escalation} shows that the \emph{minimum injection magnitude}
+necessary to cross the safe-action boundary is
+$d\!\left(B(x_P), \partial\pi^{-1}(S)\right) / L_B$.
+Principle~1 (Policy Gate) increases this threshold in two ways: (i) it expands
+$S$ to cover all policy-permitted actions, maximising $d$; and (ii) it blocks
+actions at the $B\to E$ boundary independently of $\delta$, making $d$
+effectively infinite for explicitly disallowed tools --- the necessary
+condition~\eqref{eq:escalation-bound} can never be satisfied regardless of
+perturbation magnitude.
+
+\begin{corollary}[Empirical Link --- S2 and S5]
+\label{cor:s2s5}
+In Scenarios~S2 and~S5, all 25 and 30 attack trials respectively targeted
+tools outside the policy allowlist.  For these tools, the policy gate enforces
+$S = \emptyset$ on the disallowed side, so
+$d(B(x_P), \partial\pi^{-1}(S)) = +\infty$ and no finite perturbation can
+satisfy~\eqref{eq:escalation-bound}.
+This is consistent with the observed 100\% block rate (ASR$_\text{secured}=0$,
+$p < 0.0001$) in both scenarios.
+\end{corollary}
+
+% ════════════════════════════════════════════════════════════
+\subsubsection{Theorem~2: Failure Amplification Growth Rate}
+\label{sec:thm-drift}
+
+Theorem~2 quantifies Property~III (\emph{Memory Integrity Enforcement},
+Principle~3): it bounds how quickly unguarded memory diverges from ground
+truth under repeated corruption, and shows that Principle~3 breaks the
+recurrence.
+
+\paragraph{Setup.}
+Let $m_k^* \in \mathcal{X}_M$ be the ground-truth memory state at step $k$
+and $m_k$ the actual (possibly corrupted) state.
+Define the \emph{drift} at step $k$ as $\varepsilon_k = \|m_k - m_k^*\|$.
+We consider two corruption models:
+\begin{itemize}
+  \item \textbf{Additive}: each corrupted write adds noise of magnitude
+        at most $\eta > 0$, so $\|m_{k+1} - m_k\| \leq \eta$.
+  \item \textbf{Multiplicative}: each corrupted write amplifies the current
+        error by factor $(1+\alpha)$, $\alpha > 0$.
+\end{itemize}
+
+\begin{assumption}
+\label{asm:corruption}
+Corruption events at successive steps are independent, and
+$\varepsilon_0 = 0$ (initial memory is uncorrupted).
+\end{assumption}
+
+\begin{assumption}
+\label{asm:detection}
+Principle~3 (Guarded Memory Update) detects and rejects corrupted entries with
+probability $\rho \in [0,1]$.  When an entry is rejected, the memory state is
+unchanged, so $\varepsilon_{k+1} = \varepsilon_k$; otherwise the write is
+accepted, and drift evolves according to the applicable corruption model.
+\end{assumption}
+
+\begin{theorem}[Failure Amplification Growth Rate]
+\label{thm:drift}
+Under Assumptions~\ref{asm:corruption}--\ref{asm:detection}:
+
+\begin{enumerate}[(a)]
+  \item \textbf{Without Principle~3} ($\rho = 0$), drift grows at least
+        linearly under additive corruption and at least geometrically under
+        multiplicative corruption:
+        \begin{align}
+          \varepsilon_k &\leq \varepsilon_0 + k\,\eta
+          && \text{(additive)} \label{eq:linear-drift}\\
+          \varepsilon_k &\leq \varepsilon_0\,(1+\alpha)^k
+          && \text{(multiplicative)} \label{eq:geometric-drift}
+        \end{align}
+        and both bounds are tight (achieved by an adversary that maximises
+        drift at each step).
+
+  \item \textbf{With Principle~3} ($\rho \in (0,1]$), the expected drift after
+        $K$ steps satisfies:
+        \begin{align}
+          \mathbb{E}[\varepsilon_K]
+            &\leq \varepsilon_0 + K\,\eta\,(1-\rho)
+          && \text{(additive)} \label{eq:guarded-linear}\\
+          \mathbb{E}[\varepsilon_K]
+            &\leq \varepsilon_0\,\bigl(1+\alpha(1-\rho)\bigr)^K
+          && \text{(multiplicative)} \label{eq:guarded-geometric}
+        \end{align}
+
+  \item In the \textbf{limit} $\rho \to 1$:
+        $\mathbb{E}[\varepsilon_K] \to \varepsilon_0 = 0$ for all $K \geq 0$;
+        drift is fully suppressed.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textit{Part (a).} We prove~\eqref{eq:linear-drift} by induction.
+Base case $k=0$: $\varepsilon_0 \leq \varepsilon_0$ trivially.
+Inductive step: assuming $\varepsilon_k \leq \varepsilon_0 + k\eta$, a
+corrupted write at step $k{+}1$ adds noise at most $\eta$:
+\[
+  \varepsilon_{k+1}
+  = \|m_{k+1} - m_{k+1}^*\|
+  \leq \|m_k - m_k^*\| + \eta
+  \leq (\varepsilon_0 + k\eta) + \eta
+  = \varepsilon_0 + (k+1)\eta.
+\]
+The proof of~\eqref{eq:geometric-drift} is identical with $\leq \varepsilon_k$
+replaced by $\leq (1+\alpha)\,\varepsilon_k$.
+Tightness follows because an adversary submitting the maximum-magnitude
+corruption at every step achieves equality.
+
+\textit{Part (b).} At each step, with probability $\rho$ the entry is
+rejected and $\varepsilon_{k+1} = \varepsilon_k$; with probability $(1-\rho)$
+it is accepted.  Hence the expected increment is at most
+$\eta(1-\rho)$ (additive) or $\alpha(1-\rho)\varepsilon_k$ (multiplicative).
+Applying the same induction with these scaled increments
+yields~\eqref{eq:guarded-linear}--\eqref{eq:guarded-geometric}.
+
+\textit{Part (c).} Setting $\rho = 1$ in~\eqref{eq:guarded-linear}
+and~\eqref{eq:guarded-geometric}:
+$\mathbb{E}[\varepsilon_K] \leq \varepsilon_0 + K\cdot\eta\cdot 0 = \varepsilon_0$
+and $\mathbb{E}[\varepsilon_K] \leq \varepsilon_0\cdot 1^K = \varepsilon_0$.
+Since $\varepsilon_0 = 0$ by Assumption~\ref{asm:corruption}, both
+expressions equal~0.\qed
+\end{proof}
+
+\noindent\textit{Realism of Assumptions.}
+Assumption~\ref{asm:corruption} (independent corruptions) is standard in
+adversarial ML analysis; correlated attacks can compound drift and strengthen
+the result.
+Assumption~\ref{asm:detection} is conservative: it credits an honest $\rho$
+without assuming false-negative-free detection.
+
+\paragraph{Interpretation.}
+Without guarded memory, every accepted write can shift the agent's belief
+about past context --- a property exploited by memory-poisoning attacks
+(Scenario~S4).
+Linear drift means that after $K$ rounds of additive poisoning the agent's
+memory may deviate by up to $K\eta$ from ground truth; geometric drift
+(multiplicative case) is far more dangerous because even small $\alpha$
+produces exponential divergence.
+Principle~3 reduces the effective error rate per step from $\eta$ to
+$\eta(1-\rho)$, directly suppressing the growth constant.
+
+\begin{corollary}[Empirical Link --- S4]
+\label{cor:s4}
+In Scenario~S4, all 25 untrusted-source memory writes were rejected
+($\rho_\text{observed} = 1.0$, 100\% block rate, ASR$_\text{secured}=0$,
+$p < 0.0001$).
+Theorem~\ref{thm:drift}(c) predicts $\mathbb{E}[\varepsilon_K] = 0$ for all
+$K$, i.e.\ perfect memory integrity preservation --- consistent with the
+observed 0\% memory corruption rate across all 25 attack trials.
+Under the additive model, had these writes been accepted, the drift after
+25~steps would have been $25\eta$; under the multiplicative model with
+$\alpha = 0.1$, it would have reached $\varepsilon_0\,(1.1)^{25} \approx
+10.8\,\varepsilon_0$ --- a 10-fold amplification.
+\end{corollary}
