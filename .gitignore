@@ -1,0 +1,144 @@
+# ==========================================
+# Perfect .gitignore for Containment Framework
+# Created by Antigravity AI
+# ==========================================
+
+### Python ###
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+### Jupyter Notebook ###
+.ipynb_checkpoints
+
+### LaTeX ###
+# Core auxiliary files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.brf
+*.dvi
+*.fdb_latexmk
+*.fls
+*.glg
+*.glo
+*.gls
+*.idx
+*.ilg
+*.ind
+*.ist
+*.lof
+*.log
+*.lol
+*.lot
+*.maf
+*.mtc
+*.mtc1
+*.nav
+*.nlo
+*.out
+*.pdfsync
+*.ps
+*.pyg
+*.snm
+*.synctex.gz
+*.toc
+*.xdy
+*.tds
+*.tps
+*.acn
+*.acr
+*.alg
+# Final rendered PDFs (recommend rebuilding from source)
+/formal_model/*.pdf
+
+### IDEs ###
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+.history/
+
+# PyCharm / IntelliJ
+.idea/
+*.iws
+
+### Project Specific ###
+# Generated results (keep baseline if manually added)
+# results/*.csv
+# results/*.json
+# results/*.md
+
+# Private author-only workspace
+/authors_use_only/
+
+### OS Specific ###
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db

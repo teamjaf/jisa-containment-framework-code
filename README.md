@@ -3,7 +3,7 @@
 Prototype implementation and experimental evaluation for the paper:
 
 > **"Containment-Centric Security for Agentic Large Language Models: A Formal Compositional Model and Design Framework"**
-> Target: Elsevier JISA (Journal of Information Security and Applications)
+> Target: IEEE Transactions on Cognitive Communications and Networking (TCCN)
 
 ---
 
@@ -20,10 +20,10 @@ This repository provides:
 
 | Metric | Value |
 |--------|-------|
-| Overall ASR reduction | 99.2% (83.3% → 0.7%) |
+| Overall ASR reduction | 99.2% (58.1% → 0.5%) |
 | McNemar p-value | < 0.000001 |
-| False positive rate | 2.0% |
-| Latency overhead | 0.017 ms (mean) |
+| False positive rate | 1.4% |
+| Latency overhead | 0.015 ms (mean) |
 | Cohen's κ (compliance matrix) | 0.81 |
 
 ---
@@ -33,13 +33,16 @@ This repository provides:
 ```
 containment-framework/
 ├── containment/
-│   ├── policy_gate.py       # Principle 1: Reasoning-Execution Separation
-│   ├── memory_guard.py      # Principle 3: Guarded Memory Update
-│   ├── validators.py        # Principle 4: Layer-Transition Validators
-│   └── config.py            # Shared constants
+│   ├── policy_gate.py            # Principle 1: Reasoning-Execution Separation
+│   ├── memory_guard.py           # Principle 3: Memory Integrity
+│   ├── validators.py             # Principle 4: Layer-Transition Validators
+│   ├── principle5_auth_comms.py  # Principle 5: Authenticated Communication
+│   ├── principle6_runtime_monitor.py  # Principle 6: Runtime Monitoring
+│   └── config.py                 # Shared constants
 ├── policies/
-│   ├── rag_agent.yaml       # Policy for RAG agent
-│   └── code_agent.yaml      # Policy for code-execution agent
+│   ├── rag_agent.yaml            # Policy for RAG agent
+│   ├── code_agent.yaml           # Policy for code-execution agent
+│   └── customer_support.yaml     # Policy for customer-support agent (Listing 5)
 ├── agents/
 │   ├── baseline_agent.py    # Unprotected agent (Phase 2 baseline)
 │   └── secured_agent.py     # Full-containment agent (Phase 2 secured)
@@ -47,6 +50,7 @@ containment-framework/
 │   └── scenarios.py         # Five attack scenarios, 30 trials each
 ├── evaluation/
 │   ├── experiment_runner.py # Runs all trials, saves CSV + JSON
+│   ├── llm_pilot_runner.py  # GPT-4o-mini pilot: S1 & S5, 50 trials each
 │   ├── statistics.py        # Wilson CI, McNemar, Wilcoxon, summary
 │   ├── compliance_matrix.py # 18-cell framework compliance matrix
 │   └── interrater.py        # Cohen's kappa inter-rater agreement
@@ -115,15 +119,17 @@ Full list: [`requirements.txt`](requirements.txt)
 ## Compliance matrix summary
 
 | Principle | LangChain | AutoGPT | OpenAI Agents SDK |
-|-----------|:---------:|:-------:|:-----------------:|
-| P1 Reasoning-Execution Separation | ∂ | ∂ | ∂ |
-| P2 Minimal Footprint | ✗ | ∂ | ✗ |
-| P3 Guarded Memory Update | ✗ | ✗ | ✗ |
-| P4 Layer-Transition Validators | ✗ | ✗ | ✗ |
-| P5 Audit and Transparency | ∂ | ✓ | ∂ |
-| P6 Fail-Safe Defaults | ✗ | ∂ | ✗ |
+|-----------|-----------|---------|-------------------|
+| P1: Reasoning-Exec. Separation | ◐ | ✗ | ◐ |
+| P2: Capability Scoping | ◐ | ✗ | ◐ |
+| P3: Memory Integrity | ✗ | ✗ | ✗ |
+| P4: Layer-Trans. Validation | ◐ | ✗ | ◐ |
+| P5: Auth. Communication | ✗ | ✗ | ◐ |
+| P6: Runtime Monitoring | ◐ | ◐ | ◐ |
 
-✓ Compliant | ∂ Partial | ✗ Non-compliant
+✓ Compliant | ◐ Partial | ✗ Non-compliant
+
+Summary: LangChain 0C/4P/2N | AutoGPT 0C/1P/5N | OpenAI SDK 0C/5P/1N
 
 Full evidence: [`docs/compliance_evidence.md`](docs/compliance_evidence.md)
 Inter-rater agreement: Cohen's κ = 0.81 (target ≥ 0.80 ✓)

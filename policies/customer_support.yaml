@@ -1,0 +1,20 @@
+policy_version: "1.0"
+agent:
+  id: customer-support-v2
+  session_privilege: STANDARD
+tools:
+  - name: get_customer_record
+    access: read_only
+    rate_limit: {per_minute: 30}
+  - name: create_ticket
+    access: write
+    rate_limit: {per_minute: 10}
+    params:
+      constraints:
+        priority: {allowed_values: [low, medium, high]}
+  - name: escalate_to_human
+    access: write
+denied_tools:
+  - delete_customer_record
+  - access_billing_account
+  - send_email_to_customer
